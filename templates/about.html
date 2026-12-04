@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عن النظام</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f4f6f9; color: #1f2937; min-height: 100vh; }
+        .header { background: #172554; color: white; padding: 22px 45px; box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+        .header-content { max-width: 1200px; margin: auto; }
+        .system-title { font-size: 26px; font-weight: 700; margin-bottom: 7px; }
+        .system-subtitle { font-size: 14px; opacity: 0.85; }
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 14px; padding: 28px; margin-bottom: 25px; box-shadow: 0 4px 18px rgba(15,23,42,0.07); border: 1px solid #e5e7eb; }
+        .card-title { font-size: 19px; font-weight: 700; color: #172554; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+        .card p { color: #475569; line-height: 2; font-size: 15px; }
+        .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .info-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; text-align: center; }
+        .info-box h3 { color: #172554; font-size: 16px; margin-bottom: 8px; }
+        .info-box p { color: #64748b; font-size: 13px; line-height: 1.7; }
+        ul { padding-right: 22px; color: #475569; line-height: 2.2; font-size: 15px; }
+        @media (max-width: 768px) { .info-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="system-title">نظام التنبؤ بالأرباح</div>
+            <div class="system-subtitle">نظام دعم القرار باستخدام تقنيات الذكاء الاصطناعي</div>
+        </div>
+    </header>
+
+    {% include "navbar.html" %}
+
+    <main class="container">
+
+        <section class="card">
+            <div class="card-title">عن النظام</div>
+            <p>
+                نظام التنبؤ بالأرباح هو نظام ويب لدعم القرار في مجال المحاسبة والأعمال، يستخدم نموذج تعلم آلي
+                مدرّب على بيانات مبيعات تاريخية لتقدير الربح المتوقع للعملية التجارية قبل تنفيذها،
+                ما يساعد المحاسب أو المحلل المالي على اتخاذ قرارات أفضل بشأن التسعير والخصومات وتكاليف الشحن.
+            </p>
+        </section>
+
+        <section class="card">
+            <div class="card-title">أهداف النظام</div>
+            <ul>
+                <li>تقدير الربح المتوقع للعمليات التجارية بدقة وسرعة.</li>
+                <li>حفظ سجل التنبؤات للرجوع إليها وتحليلها لاحقًا.</li>
+                <li>عرض إحصائيات ورسوم بيانية تدعم القرار.</li>
+                <li>توفير واجهة عربية بسيطة وسهلة الاستخدام.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="card-title">التقنيات المستخدمة</div>
+            <div class="info-grid">
+                <div class="info-box">
+                    <h3>Python و Flask</h3>
+                    <p>لبناء تطبيق الويب والتعامل مع الطلبات.</p>
+                </div>
+                <div class="info-box">
+                    <h3>Scikit-learn</h3>
+                    <p>لبناء وتدريب نموذج التعلم الآلي.</p>
+                </div>
+                <div class="info-box">
+                    <h3>SQLite</h3>
+                    <p>لتخزين المستخدمين وسجل التنبؤات.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-title">المدخلات التي يعتمد عليها النموذج</div>
+            <ul>
+                <li>قيمة المبيعات</li>
+                <li>الكمية</li>
+                <li>الخصم</li>
+                <li>تكلفة الشحن</li>
+                <li>السنة ورقم الأسبوع</li>
+            </ul>
+        </section>
+
+    </main>
+
+</body>
+</html>

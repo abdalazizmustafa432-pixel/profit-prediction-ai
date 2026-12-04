@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتيجة التنبؤ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f4f6f9; color: #1f2937; min-height: 100vh; }
+        .header { background: #172554; color: white; padding: 22px 45px; box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+        .header-content { max-width: 1200px; margin: auto; }
+        .system-title { font-size: 26px; font-weight: 700; margin-bottom: 7px; }
+        .system-subtitle { font-size: 14px; opacity: 0.85; }
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 14px; padding: 28px; margin-bottom: 25px; box-shadow: 0 4px 18px rgba(15,23,42,0.07); border: 1px solid #e5e7eb; }
+        .card-title { font-size: 19px; font-weight: 700; color: #172554; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+        .result-box { text-align: center; padding: 35px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .result-label { font-size: 15px; color: #64748b; margin-bottom: 10px; }
+        .result-value { font-size: 42px; font-weight: 800; color: #172554; }
+        .result-status { margin-top: 12px; font-size: 16px; font-weight: 700; }
+        .profit { color: #15803d; }
+        .loss { color: #dc2626; }
+        .waiting { color: #64748b; }
+        .inputs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .input-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; text-align: center; }
+        .input-item span { display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; }
+        .input-item strong { font-size: 18px; color: #172554; }
+        .back-button { display: inline-block; background: #2563eb; color: white; padding: 13px 35px; border-radius: 9px; text-decoration: none; font-weight: 700; }
+        .back-button:hover { background: #1d4ed8; }
+        .center { text-align: center; }
+        @media (max-width: 768px) { .inputs-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="system-title">نظام التنبؤ بالأرباح</div>
+            <div class="system-subtitle">نظام دعم القرار باستخدام تقنيات الذكاء الاصطناعي</div>
+        </div>
+    </header>
+{% include 'navbar.html' %}
+
+    <main class="container">
+
+        <section class="card">
+            <div class="card-title">نتيجة التنبؤ</div>
+            <div class="result-box">
+                <div class="result-label">الربح المتوقع</div>
+                <div class="result-value">{{ profit }}</div>
+
+                {% if profit > 0 %}
+                    <div class="result-status profit">الحالة: ربح متوقع</div>
+                {% elif profit < 0 %}
+                    <div class="result-status loss">الحالة: خسارة متوقعة</div>
+                {% else %}
+                    <div class="result-status waiting">الحالة: تعادل</div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-title">البيانات المدخلة</div>
+            <div class="inputs-grid">
+                <div class="input-item"><span>قيمة المبيعات</span><strong>{{ sales }}</strong></div>
+                <div class="input-item"><span>الكمية</span><strong>{{ quantity }}</strong></div>
+                <div class="input-item"><span>الخصم</span><strong>{{ discount }}</strong></div>
+                <div class="input-item"><span>تكلفة الشحن</span><strong>{{ shipping_cost }}</strong></div>
+                <div class="input-item"><span>السنة</span><strong>{{ year }}</strong></div>
+                <div class="input-item"><span>رقم الأسبوع</span><strong>{{ weeknum }}</strong></div>
+            </div>
+        </section>
+
+        <div class="center">
+            <a href="/" class="back-button">تنبؤ جديد</a>
+        </div>
+
+    </main>
+
+</body>
+</html>

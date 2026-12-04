@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل التنبؤات</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f4f6f9; color: #1f2937; min-height: 100vh; }
+        .header { background: #172554; color: white; padding: 22px 45px; box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+        .header-content { max-width: 1200px; margin: auto; }
+        .system-title { font-size: 26px; font-weight: 700; margin-bottom: 7px; }
+        .system-subtitle { font-size: 14px; opacity: 0.85; }
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 14px; padding: 28px; margin-bottom: 25px; box-shadow: 0 4px 18px rgba(15,23,42,0.07); border: 1px solid #e5e7eb; }
+        .card-title { font-size: 19px; font-weight: 700; color: #172554; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #172554; color: white; padding: 12px; text-align: center; white-space: nowrap; }
+        td { padding: 12px; text-align: center; border-bottom: 1px solid #e5e7eb; }
+        tr:hover td { background: #f8fafc; }
+        .profit { color: #15803d; font-weight: 700; }
+        .loss { color: #dc2626; font-weight: 700; }
+        .empty { text-align: center; padding: 30px; color: #64748b; }
+        .back-button { display: inline-block; background: #2563eb; color: white; padding: 13px 35px; border-radius: 9px; text-decoration: none; font-weight: 700; }
+        .back-button:hover { background: #1d4ed8; }
+        .center { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="system-title">نظام التنبؤ بالأرباح</div>
+            <div class="system-subtitle">نظام دعم القرار باستخدام تقنيات الذكاء الاصطناعي</div>
+        </div>
+    </header>
+{% include 'navbar.html' %}
+
+    <main class="container">
+
+        <section class="card">
+            <div class="card-title">سجل التنبؤات</div>
+
+            {% if rows %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>التاريخ</th>
+                            <th>المبيعات</th>
+                            <th>الكمية</th>
+                            <th>الخصم</th>
+                            <th>الشحن</th>
+                            <th>السنة</th>
+                            <th>الأسبوع</th>
+                            <th>الربح المتوقع</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            <td>{{ row[0] }}</td>
+                            <td>{{ row[1] }}</td>
+                            <td>{{ row[2] }}</td>
+                            <td>{{ row[3] }}</td>
+                            <td>{{ row[4] }}</td>
+                            <td>{{ row[5] }}</td>
+                            <td>{{ row[6] }}</td>
+                            <td>{{ row[7] }}</td>
+                            <td class="{{ 'profit' if row[8] >= 0 else 'loss' }}">{{ row[8] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty">ما في تنبؤات محفوظة لحدي الآن.</div>
+            {% endif %}
+        </section>
+
+        <div class="center">
+            <a href="/" class="back-button">العودة للرئيسية</a>
+        </div>
+
+    </main>
+
+</body>
+</html>

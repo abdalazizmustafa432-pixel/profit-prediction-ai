@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f4f6f9; color: #1f2937; min-height: 100vh; }
+        .header { background: #172554; color: white; padding: 22px 45px; box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+        .header-content { max-width: 1200px; margin: auto; }
+        .system-title { font-size: 26px; font-weight: 700; margin-bottom: 7px; }
+        .system-subtitle { font-size: 14px; opacity: 0.85; }
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 14px; padding: 28px; margin-bottom: 25px; box-shadow: 0 4px 18px rgba(15,23,42,0.07); border: 1px solid #e5e7eb; }
+        .card-title { font-size: 19px; font-weight: 700; color: #172554; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 25px; }
+        .stat { background: white; border-radius: 14px; padding: 22px; text-align: center; border: 1px solid #e5e7eb; box-shadow: 0 4px 18px rgba(15,23,42,0.07); }
+        .stat span { display: block; font-size: 14px; color: #64748b; margin-bottom: 8px; }
+        .stat strong { font-size: 30px; color: #172554; }
+        .stat.green strong { color: #15803d; }
+        .stat.red strong { color: #dc2626; }
+        .charts { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; }
+        .empty { text-align: center; padding: 30px; color: #64748b; }
+        @media (max-width: 768px) { .stats { grid-template-columns: 1fr 1fr; } .charts { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="system-title">نظام التنبؤ بالأرباح</div>
+            <div class="system-subtitle">نظام دعم القرار باستخدام تقنيات الذكاء الاصطناعي</div>
+        </div>
+    </header>
+
+    {% include "navbar.html" %}
+
+    <main class="container">
+
+        <div class="stats">
+            <div class="stat"><span>عدد التنبؤات</span><strong>{{ total }}</strong></div>
+            <div class="stat"><span>متوسط الربح المتوقع</span><strong>{{ avg }}</strong></div>
+            <div class="stat green"><span>حالات الربح</span><strong>{{ gains }}</strong></div>
+            <div class="stat red"><span>حالات الخسارة</span><strong>{{ losses }}</strong></div>
+        </div>
+
+        {% if total > 0 %}
+        <div class="charts">
+            <section class="card">
+                <div class="card-title">آخر 10 تنبؤات</div>
+                <canvas id="barChart"></canvas>
+            </section>
+            <section class="card">
+                <div class="card-title">الربح والخسارة</div>
+                <canvas id="pieChart"></canvas>
+            </section>
+        </div>
+        {% else %}
+        <section class="card">
+            <div class="empty">ما في بيانات كافية لعرض الرسوم، اعمل بعض التنبؤات أولًا.</div>
+        </section>
+        {% endif %}
+
+    </main>
+
+    {% if total > 0 %}
+    <script>
+        const labels = {{ labels | tojson }};
+        const values = {{ values | tojson }};
+
+        new Chart(document.getElementById("barChart"), {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "الربح المتوقع",
+                    data: values,
+                    backgroundColor: values.map(v => v >= 0 ? "#15803d" : "#dc2626")
+                }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById("pieChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["ربح", "خسارة"],
+                datasets: [{
+                    data: [{{ gains }}, {{ losses }}],
+                    backgroundColor: ["#15803d", "#dc2626"]
+                }]
+            }
+        });
+    </script>
+    {% endif %}
+
+</body>
+</html>
