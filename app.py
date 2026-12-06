@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, flash
 from datetime import datetime
 import sqlite3
 import joblib
@@ -23,9 +23,19 @@ def init_database():
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL
+            password TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'accountant'
         )
     """)
+
+    # إضافة عمود الدور لو القاعدة قديمة
+    cursor.execute("PRAGMA table_info(users)")
+    columns = [c[1] for c in cursor.fetchall()]
+
+    if "role" not in columns:
+        cursor.execute(
+            "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'accountant'"
+        )
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS predictions (
@@ -42,14 +52,16 @@ def init_database():
         )
     """)
 
-    cursor.execute("SELECT COUNT(*) FROM users")
-    count = cursor.fetchone()[0]
-
-    if count == 0:
-        cursor.execute(
-            "INSERT INTO users (username, password) VALUES (?, ?)",
-            ("admin", "1234")
-        )
+    # المستخدمون الافتراضيون
+    cursor.execute(
+        "INSERT OR IGNORE INTO users (username, password, role) VALUES (?, ?, ?)",
+        ("admin", "1234", "admin")
+    )
+    cursor.execute(
+        "INSERT OR IGNORE INTO users (username, password, role) VALUES (?, ?, ?)",
+        ("accountant", "1234", "accountant")
+    )
+    cursor.execute("UPDATE users SET role = 'admin' WHERE username = 'admin'")
 
     conn.commit()
     conn.close()
@@ -81,7 +93,7 @@ def login():
         cursor = conn.cursor()
 
         cursor.execute(
-            "SELECT * FROM users WHERE username = ? AND password = ?",
+            "SELECT username, role FROM users WHERE username = ? AND password = ?",
             (username, password)
         )
 
@@ -91,7 +103,8 @@ def login():
 
         if user:
 
-            session["username"] = username
+            session["username"] = user[0]
+            session["role"] = user[1]
 
             return redirect("/")
 
@@ -170,23 +183,30 @@ def predict():
     )
 
 
-# سجل التنبؤات
+# سجل التنبؤات (المدير يشوف الكل، المحاسب يشوف سجله فقط)
 @app.route("/history")
 def history():
 
     if "username" not in session:
         return redirect("/login")
 
+    is_admin = session.get("role") == "admin"
+
+    where = "" if is_admin else "WHERE username = ?"
+    params = () if is_admin else (session["username"],)
+
     conn = sqlite3.connect("المستخدمون.db")
     cursor = conn.cursor()
 
     cursor.execute(
-        """
+        f"""
         SELECT id, created_at, sales, quantity, discount,
                shipping_cost, year, weeknum, profit
         FROM predictions
+        {where}
         ORDER BY id DESC
-        """
+        """,
+        params
     )
 
     rows = cursor.fetchall()
@@ -196,29 +216,41 @@ def history():
     return render_template("history.html", rows=rows)
 
 
-# لوحة التحكم
+# لوحة التحكم (المدير يشوف الكل، المحاسب يشوف إحصائياته فقط)
 @app.route("/dashboard")
 def dashboard():
 
     if "username" not in session:
         return redirect("/login")
 
+    is_admin = session.get("role") == "admin"
+
+    where = "" if is_admin else "WHERE username = ?"
+    params = () if is_admin else (session["username"],)
+
     conn = sqlite3.connect("المستخدمون.db")
     cursor = conn.cursor()
 
     cursor.execute(
-        """
+        f"""
         SELECT COUNT(*), AVG(profit),
                SUM(CASE WHEN profit > 0 THEN 1 ELSE 0 END),
                SUM(CASE WHEN profit < 0 THEN 1 ELSE 0 END)
         FROM predictions
-        """
+        {where}
+        """,
+        params
     )
 
     total, avg, gains, losses = cursor.fetchone()
 
     cursor.execute(
-        "SELECT created_at, profit FROM predictions ORDER BY id DESC LIMIT 10"
+        f"""
+        SELECT created_at, profit FROM predictions
+        {where}
+        ORDER BY id DESC LIMIT 10
+        """,
+        params
     )
 
     last = cursor.fetchall()[::-1]
@@ -234,6 +266,87 @@ def dashboard():
         labels=[r[0] for r in last],
         values=[r[1] for r in last]
     )
+
+
+# إدارة المستخدمين (للمدير فقط)
+@app.route("/users")
+def users():
+
+    if "username" not in session:
+        return redirect("/login")
+
+    if session.get("role") != "admin":
+        return redirect("/")
+
+    conn = sqlite3.connect("المستخدمون.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT id, username, role FROM users ORDER BY id")
+
+    rows = cursor.fetchall()
+
+    conn.close()
+
+    return render_template("users.html", rows=rows)
+
+
+# إضافة مستخدم (للمدير فقط)
+@app.route("/users/add", methods=["POST"])
+def add_user():
+
+    if session.get("role") != "admin":
+        return redirect("/")
+
+    username = request.form["username"].strip()
+    password = request.form["password"].strip()
+    role = request.form["role"]
+
+    if role not in ("admin", "accountant") or not username or not password:
+        flash("البيانات غير صحيحة")
+        return redirect("/users")
+
+    conn = sqlite3.connect("المستخدمون.db")
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
+            (username, password, role)
+        )
+        conn.commit()
+        flash("تمت إضافة المستخدم بنجاح")
+
+    except sqlite3.IntegrityError:
+        flash("اسم المستخدم موجود مسبقًا")
+
+    conn.close()
+
+    return redirect("/users")
+
+
+# حذف مستخدم (للمدير فقط)
+@app.route("/users/delete/<int:user_id>", methods=["POST"])
+def delete_user(user_id):
+
+    if session.get("role") != "admin":
+        return redirect("/")
+
+    conn = sqlite3.connect("المستخدمون.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT username FROM users WHERE id = ?", (user_id,))
+    target = cursor.fetchone()
+
+    if target and target[0] == session["username"]:
+        flash("لا يمكنك حذف حسابك الحالي")
+    elif target:
+        cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        conn.commit()
+        flash("تم حذف المستخدم")
+
+    conn.close()
+
+    return redirect("/users")
 
 
 # عن النظام
@@ -260,7 +373,7 @@ def guide():
 @app.route("/logout")
 def logout():
 
-    session.pop("username", None)
+    session.clear()
 
     return redirect("/login")
 

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المستخدمين</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f4f6f9; color: #1f2937; min-height: 100vh; }
+        .header { background: #172554; color: white; padding: 22px 45px; box-shadow: 0 3px 12px rgba(0,0,0,0.12); }
+        .header-content { max-width: 1200px; margin: auto; }
+        .system-title { font-size: 26px; font-weight: 700; margin-bottom: 7px; }
+        .system-subtitle { font-size: 14px; opacity: 0.85; }
+        .container { max-width: 1200px; margin: 35px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 14px; padding: 28px; margin-bottom: 25px; box-shadow: 0 4px 18px rgba(15,23,42,0.07); border: 1px solid #e5e7eb; }
+        .card-title { font-size: 19px; font-weight: 700; color: #172554; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+        .message { background: #dbeafe; color: #1e3a8a; padding: 13px 18px; border-radius: 10px; margin-bottom: 22px; font-weight: 600; }
+        .add-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 14px; align-items: end; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #374151; }
+        .form-group input, .form-group select { padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: #f9fafb; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: #2563eb; background: white; }
+        .add-button { background: #2563eb; color: white; border: none; padding: 13px 30px; border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .add-button:hover { background: #1d4ed8; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #172554; color: white; padding: 12px; text-align: center; }
+        td { padding: 12px; text-align: center; border-bottom: 1px solid #e5e7eb; }
+        .role-admin { background: #fef3c7; color: #92400e; padding: 4px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+        .role-accountant { background: #dcfce7; color: #166534; padding: 4px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+        .delete-button { background: #dc2626; color: white; border: none; padding: 7px 18px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .delete-button:hover { background: #b91c1c; }
+        @media (max-width: 768px) { .add-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="system-title">نظام التنبؤ بالأرباح</div>
+            <div class="system-subtitle">نظام دعم القرار باستخدام تقنيات الذكاء الاصطناعي</div>
+        </div>
+    </header>
+
+    {% include "navbar.html" %}
+
+    <main class="container">
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="card">
+            <div class="card-title">إضافة مستخدم جديد</div>
+
+            <form action="/users/add" method="POST">
+                <div class="add-grid">
+                    <div class="form-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور</label>
+                        <input type="text" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الدور</label>
+                        <select name="role">
+                            <option value="accountant">محاسب مالي</option>
+                            <option value="admin">مدير</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="add-button">إضافة</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <div class="card-title">المستخدمون</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>اسم المستخدم</th>
+                        <th>الدور</th>
+                        <th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ row[0] }}</td>
+                        <td>{{ row[1] }}</td>
+                        <td>
+                            {% if row[2] == 'admin' %}
+                                <span class="role-admin">مدير</span>
+                            {% else %}
+                                <span class="role-accountant">محاسب مالي</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row[1] != session['username'] %}
+                            <form action="/users/delete/{{ row[0] }}" method="POST" style="display:inline;">
+                                <button type="submit" class="delete-button">حذف</button>
+                            </form>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+</body>
+</html>

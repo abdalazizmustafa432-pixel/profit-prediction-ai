@@ -1,10 +1,11 @@
 <style>
     .navbar { background: #1e3a8a; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
-    .nav-content { max-width: 1200px; margin: auto; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .nav-content { max-width: 1200px; margin: auto; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .nav-link { color: white; text-decoration: none; padding: 14px 18px; font-size: 14px; font-weight: 600; opacity: 0.85; transition: 0.2s; }
     .nav-link:hover { background: rgba(255,255,255,0.12); opacity: 1; }
     .nav-link.active { background: rgba(255,255,255,0.18); opacity: 1; }
-    .nav-logout { margin-right: auto; background: #dc2626; opacity: 1; }
+    .nav-user { margin-right: auto; color: #bfdbfe; font-size: 13px; padding: 0 12px; }
+    .nav-logout { background: #dc2626; opacity: 1; }
     .nav-logout:hover { background: #b91c1c; }
 </style>
 
@@ -13,8 +14,12 @@
         <a href="/" class="nav-link {{ 'active' if request.path == '/' }}">الرئيسية</a>
         <a href="/history" class="nav-link {{ 'active' if request.path == '/history' }}">سجل التنبؤات</a>
         <a href="/dashboard" class="nav-link {{ 'active' if request.path == '/dashboard' }}">لوحة التحكم</a>
+        {% if session['role'] == 'admin' %}
+        <a href="/users" class="nav-link {{ 'active' if request.path == '/users' }}">إدارة المستخدمين</a>
+        {% endif %}
         <a href="/guide" class="nav-link {{ 'active' if request.path == '/guide' }}">دليل الاستخدام</a>
         <a href="/about" class="nav-link {{ 'active' if request.path == '/about' }}">عن النظام</a>
+        <span class="nav-user">{{ session['username'] }} ({{ 'مدير' if session['role'] == 'admin' else 'محاسب مالي' }})</span>
         <a href="/logout" class="nav-link nav-logout">تسجيل الخروج</a>
     </div>
 </nav>
